@@ -329,7 +329,7 @@ function render(){
   const focus = done>0;
   app.classList.toggle('focus', focus);
   const primaryLabel = complete ? (last?'Finish session':'Next exercise') : 'Done';
-  // Set 1 shows a compact exercise card; from set 2 the full card takes over: name, set chip and reps, or the rest timer
+  // The exercise card is two short rows (name, then reps and set chip) so Done can be big; from set 2 it also holds the rest timer
   const setChip = !rest && (focus || st.sets>1) ? chip(complete?(st.sets===1?'Done':'All sets done'):`Set ${frac(done+1,st.sets)}`) : '';
   const restTimer = rest ? `<div class="rest" role="timer" aria-live="off">
       <div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--line)" stroke-width="7"/>
@@ -352,7 +352,7 @@ function render(){
     <div class="zone">
     <div class="card${focus?' fcard':' ccard'}${focus&&rest?' resting':''}">
       <div class="namerow"><h1 class="name">${st.name}</h1><button class="tipsbtn" id="tipsbtn" aria-label="Form tips" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
-      ${focus?'':setChip}<div class="rx">${focus?setChip:''}<span class="big">${st.big}</span><span class="unit">${st.unit}</span></div>
+      <div class="rx"><div class="reps"><span class="big">${st.big}</span><span class="unit">${st.unit}</span></div>${setChip}</div>
       ${focus?restTimer:''}
     </div>
     ${restBlock}</div>
