@@ -86,7 +86,7 @@ const STEPS = [
   },
   {
     id:'row', name:'One-arm rows', anim:'row',
-    big:'8–10', unit:'reps each side', sets:3, rest:60,
+    big:'8–10', unit:'each side', sets:3, rest:60,
     mpl:'Lats and mid-back', msl:'Biceps, rear shoulder',
     tips:[
       'One hand on a chair, back flat and close to parallel with the floor.',
