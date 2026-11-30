@@ -124,16 +124,23 @@ const ICON = {
 const withIcon = (icon, text) => icon==='arrow' ? `<span>${text}</span>${ICON[icon]}` : `${ICON[icon]}<span>${text}</span>`;
 
 function keepAwake(){ try{ if(!wake && navigator.wakeLock) navigator.wakeLock.request('screen').then(w=>{wake=w; w.addEventListener('release',()=>wake=null);}).catch(()=>{}); }catch(e){} }
+// Let other apps' music (Spotify on AirPods) carry on: our sounds are short, so iOS ducks the music
+// under them and brings it back, rather than stopping it for good
+try{ if(navigator.audioSession) navigator.audioSession.type='transient'; }catch(e){}
+// A running AudioContext holds on to the phone's audio, which stops paused music resuming, so only run it while beeping
+let quiet;
+function hushAudio(after){ clearTimeout(quiet); quiet=setTimeout(()=>{ try{ audio && audio.state==='running' && audio.suspend(); }catch(e){} }, after); }
 function beep(){
   try{
     audio = audio || new (window.AudioContext||window.webkitAudioContext)();
+    audio.resume && audio.resume(); hushAudio(1200);
     [0,0.25,0.5].forEach(t=>{ const o=audio.createOscillator(), g=audio.createGain(); o.frequency.value=880; o.connect(g); g.connect(audio.destination);
       g.gain.setValueAtTime(0.0001,audio.currentTime+t); g.gain.exponentialRampToValueAtTime(0.3,audio.currentTime+t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,audio.currentTime+t+0.18);
       o.start(audio.currentTime+t); o.stop(audio.currentTime+t+0.2); });
   }catch(e){}
   try{ navigator.vibrate && navigator.vibrate([200,100,200]); }catch(e){}
 }
-function unlockAudio(){ try{ audio = audio || new (window.AudioContext||window.webkitAudioContext)(); audio.resume && audio.resume(); }catch(e){}
+function unlockAudio(){ try{ audio = audio || new (window.AudioContext||window.webkitAudioContext)(); audio.resume && audio.resume(); hushAudio(300); }catch(e){}
   // iOS only lets a page speak after it has spoken once during a tap, so prime it silently
   try{ if(!voiceReady && window.speechSynthesis){ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); voiceReady=true; } }catch(e){} }
 
