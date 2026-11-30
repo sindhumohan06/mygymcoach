@@ -15,10 +15,11 @@ A static site with no build step and no dependencies to install. Plain `<script>
 
 ## Workout screen
 
-- **Set 1** of an exercise: a big 3D demo with the muscle key, then a compact card (name, "Set 1/3" chip, reps). While resting, a compact rest card with a small ring sits below it.
-- **Set 2 on** (`.focus`): a full card with a centred chip and big reps, or a big rest ring with a "Set 2/3 next" chip. The card is only as tall as its content, and the demo takes the remaining height (at least 100px).
+- **The exercise card** is two short rows: the name with the info button, then big reps on the left and the "Set 2/3" chip on the right. Nothing else: form notes ("3–5 sec down", "clean reps") belong in the tips, and `unit` stays a word or two ("reps", "hold", "each way"). Keeping the card short is what leaves room for a big Done button.
+- **Set 1** of an exercise: a big 3D demo with the muscle key above the card. While resting, a compact rest card with a small ring sits below it.
+- **Set 2 on** (`.focus`): the same card with a big rest ring inside it while resting (with a "Set 2/3 next" chip), and a taller Done button. The card is only as tall as its content, and the demo takes the remaining height (at least 100px).
 - **Done** logs the set and starts the rest timer.
-- **Voice:** `say()` speaks via speechSynthesis: "10 seconds" before a rest ends, then what's next (`nextLine()`), and a line at the finish. `spoken()` turns `big`/`unit` into speakable text, so check it when adding new rep formats. iOS needs `unlockAudio()` (called on taps) to prime speech.
+- **Voice:** `say()` speaks via speechSynthesis: "10 seconds" before a rest ends, then what's next (`nextLine()`: the name and reps for a new exercise, just "Set 2" for later sets), and a line at the finish. `spoken()` turns `big`/`unit` into speakable text, so check it when adding new rep formats. iOS needs `unlockAudio()` (called on taps) to prime speech.
 
 ## Hang practice
 

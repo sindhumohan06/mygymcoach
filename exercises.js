@@ -4,7 +4,7 @@
 const STEPS = [
   {
     id:'circ', name:'Arm circles', anim:'circ',
-    big:'10 + 10', unit:'forwards, then backwards', sets:1, rest:0, noTimer:true,
+    big:'10', unit:'each way', sets:1, rest:0, noTimer:true,
     mpl:'Shoulders', msl:'Upper back',
     tips:[
       'Stand tall with your arms straight out to the sides.',
@@ -51,7 +51,7 @@ const STEPS = [
   },
   {
     id:'neg', name:'Pull-up negatives', anim:'neg',
-    big:'3', unit:'reps · 3–5 sec down', sets:3, rest:90,
+    big:'3', unit:'reps', sets:3, rest:90,
     mpl:'Lats and upper back', msl:'Biceps, forearms, rear shoulders',
     tips:[
       "Start with your chin already over the bar. Step off the chair, don't jump up.",
@@ -69,7 +69,7 @@ const STEPS = [
   },
   {
     id:'chin', name:'Banded chin-ups', anim:'chin',
-    big:'Max', unit:'clean reps', sets:3, rest:120,
+    big:'Max', unit:'reps', sets:3, rest:120,
     mpl:'Lats and biceps', msl:'Forearms',
     tips:[
       'Palms facing you.',
@@ -86,7 +86,7 @@ const STEPS = [
   },
   {
     id:'row', name:'One-arm rows', anim:'row',
-    big:'8–10', unit:'reps each side', sets:3, rest:60,
+    big:'8–10', unit:'each side', sets:3, rest:60,
     mpl:'Lats and mid-back', msl:'Biceps, rear shoulder',
     tips:[
       'One hand on a chair, back flat and close to parallel with the floor.',
@@ -122,7 +122,7 @@ const STEPS = [
   },
   {
     id:'pushneg', name:'Push-up negatives', anim:'pushneg',
-    big:'5', unit:'reps · 3–5 sec down', sets:3, rest:60,
+    big:'5', unit:'reps', sets:3, rest:60,
     mpl:'Chest', msl:'Triceps, front shoulders, core',
     tips:[
       'Start at the top of a push-up on your toes, arms straight.',
@@ -139,7 +139,7 @@ const STEPS = [
   },
   {
     id:'hang', name:'Dead hang', anim:'hang',
-    big:'Max', unit:'hold · aim 30 s+', sets:2, rest:60,
+    big:'Max', unit:'hold', sets:2, rest:60,
     mpl:'Grip and forearms', msl:'Lats, traps',
     tips:[
       'Hang with straight arms and a firm grip.',
