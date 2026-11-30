@@ -163,9 +163,9 @@ const spoken = t => t.replace(/(\d)\s*s\+/g,'$1 seconds or more').replace(/\s\+\
 function nextLine(lead){
   const st=STEPS[S.step], done=S.done[st.id]||0;
   if(done>=st.sets) return '';
-  // Later sets only say the set number: the name and reps were heard before set 1
+  // A new exercise says its name and reps (set 1 goes without saying); later sets only say the set number
   if(done>0) return `Set ${done+1}.`;
-  return `${lead||'Next up'}, ${st.name}. ${st.sets>1?'Set 1, ':''}${spoken(`${st.big} ${st.unit}`)}.`;
+  return `${lead||'Next up'}, ${st.name}. ${spoken(`${st.big} ${st.unit}`)}.`;
 }
 
 function startRest(sec){
