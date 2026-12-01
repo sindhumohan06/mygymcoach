@@ -93,11 +93,11 @@ function calendarHTML(mini){
     <div class="calscroll" id="cal"><div class="cal">${rows}</div></div></div>`;
 }
 let homeTimer = null;
-function finishSession(){ S.finished=true; S.finishedAt=Date.now(); rest=null; clearInterval(tick); logSession(); save(); render(); confetti(); say('Workout complete. Great job, Sindhu!'); scheduleHome(); }
+function finishSession(){ S.finished=true; S.finishedAt=Date.now(); rest=null; hold=null; clearInterval(tick); logSession(); save(); render(); confetti(); say('Workout complete. Great job, Sindhu!'); scheduleHome(); }
 function scheduleHome(){ clearTimeout(homeTimer); if(!S.finished) return; const left = FINISH_MS - (Date.now()-(S.finishedAt||0));
   homeTimer = setTimeout(goHome, Math.max(0,left)); }
 function goHome(){ clearTimeout(homeTimer); S=fresh(); save(); render(); }
-function leaveWorkout(){ leaveOpen=false; rest=null; clearInterval(tick); goHome(); }
+function leaveWorkout(){ leaveOpen=false; rest=null; hold=null; clearInterval(tick); goHome(); }
 function startWorkout(){ unlockAudio(); keepAwake(); S=fresh(); S.view='workout'; save(); render(); say(nextLine('First up')); }
 
 let rest = null; // {end,total}
@@ -171,7 +171,7 @@ function nextLine(lead){
 }
 
 function startRest(sec){
-  unlockAudio(); keepAwake();
+  unlockAudio(); keepAwake(); hold=null;
   rest = {end:Date.now()+sec*1000, total:sec}; warned = sec<=15;
   clearInterval(tick); tick = setInterval(updateRest, 250);
   render();
@@ -185,6 +185,34 @@ function updateRest(){
   const t=document.getElementById('rt'), c=document.getElementById('rc');
   if(t) t.textContent = fmt(left);
   if(c) c.style.strokeDashoffset = String(289*(1-left/rest.total));
+}
+
+// Timed holds (dead hang): Start counts you in with "3, 2, 1, hang", then calls out every 10 seconds
+const HOLD_READY = 5;
+let hold = null; // {start, said}: start is when the hang begins, after the get-ready
+function startHold(){
+  unlockAudio(); keepAwake();
+  hold = {start:Date.now()+HOLD_READY*1000, said:{}};
+  say('Get ready.');
+  clearInterval(tick); tick = setInterval(updateHold, 200);
+  render();
+}
+const holdText = s => s<60 ? `${s} seconds` : `${Math.floor(s/60)} minute${s>=120?'s':''}${s%60?' '+s%60:''}`;
+function updateHold(){
+  if(!hold) return;
+  const el = (Date.now()-hold.start)/1000, b=document.getElementById('hb'), u=document.getElementById('hu');
+  if(el<0){
+    const s = Math.ceil(-el);
+    if(s<=3 && !hold.said[-s]){ hold.said[-s]=1; say(String(s)); }
+    if(b) b.textContent = s; if(u) u.textContent = 'get ready';
+    return;
+  }
+  const s = Math.floor(el);
+  if(!hold.said[0]){ hold.said[0]=1; say('Hang.'); }
+  // Only the latest mark, so coming back from a locked screen doesn't read out a backlog
+  const mark = s-s%10;
+  if(mark>0 && !hold.said[mark]){ hold.said[mark]=1; say(holdText(mark)); }
+  if(b) b.textContent = fmt(s); if(u) u.textContent = 'hold';
 }
 
 // ---------- Hang practice: rounds of easy hangs with spoken cues ----------
@@ -272,7 +300,7 @@ function renderHang(app){
 }
 
 // Moving to another exercise announces it, unless a rest starts next (its end announces instead)
-function go(i, quiet){ tipsOpen=false; const was=S.step; S.step=Math.max(0,Math.min(STEPS.length-1,i)); S.finished=false; rest=null; clearInterval(tick); save(); render();
+function go(i, quiet){ tipsOpen=false; const was=S.step; S.step=Math.max(0,Math.min(STEPS.length-1,i)); S.finished=false; rest=null; hold=null; clearInterval(tick); save(); render();
   if(!quiet && S.step!==was) say(nextLine()); }
 
 function render(){
@@ -332,6 +360,7 @@ function render(){
   app.classList.add('focus');
   app.classList.toggle('first', done===0);
   const primaryLabel = complete ? (last?'Finish session':'Next exercise') : 'Done';
+  const toStart = st.timed && !complete && !hold; // a timed hold starts with Start, then Done when you let go
   // The exercise card is two short rows (name, then reps and set chip) so Done can be big; while resting it also holds the rest timer
   const setChip = !rest && (done>0 || st.sets>1) ? chip(complete?(st.sets===1?'Done':'All sets done'):`Set ${frac(done+1,st.sets)}`) : '';
   const restTimer = rest ? `<div class="rest" role="timer" aria-live="off">
@@ -341,7 +370,7 @@ function render(){
       <div class="restinfo">
       <div class="restbtns"><button class="small" id="plus">+15 s</button><button class="small fill" id="skip">Skip</button></div></div></div>` : '';
   const restBlock = rest ? '' :
-    `<div class="actions"><button class="btn primary" id="primary"${!complete&&st.sets>1?` aria-label="Done, set ${done+1} of ${st.sets}"`:''}>${withIcon(complete?(last?'flag':'arrow'):'check', primaryLabel)}</button>${st.noTimer?'':`<button class="timerbtn" id="timer" aria-label="Start rest timer, ${fmt(st.rest)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.5 1.5M10 2.5h4M12 2.5V6"/></svg></button>`}</div>`;
+    `<div class="actions"><button class="btn primary" id="primary"${!complete&&st.sets>1?` aria-label="${toStart?'Start':'Done'}, set ${done+1} of ${st.sets}"`:''}>${toStart?withIcon('play','Start'):withIcon(complete?(last?'flag':'arrow'):'check', primaryLabel)}</button>${st.noTimer?'':`<button class="timerbtn" id="timer" aria-label="Start rest timer, ${fmt(st.rest)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.5 1.5M10 2.5h4M12 2.5V6"/></svg></button>`}</div>`;
 
   app.innerHTML = `
     <div class="top">
@@ -355,7 +384,7 @@ function render(){
     <div class="zone">
     <div class="card fcard${rest?' resting':''}">
       <div class="namerow"><h1 class="name">${st.name}</h1><button class="tipsbtn" id="tipsbtn" aria-label="Form tips" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
-      <div class="rx"><div class="reps"><span class="big">${st.big}</span><span class="unit">${st.unit}</span></div>${setChip}</div>
+      <div class="rx"><div class="reps">${hold?'<span class="big" id="hb" role="timer" aria-live="off"></span><span class="unit" id="hu"></span>':`<span class="big">${st.big}</span><span class="unit">${st.unit}</span>`}</div>${setChip}</div>
       ${restTimer}
     </div>
     ${restBlock}</div>
@@ -397,11 +426,14 @@ function render(){
     document.getElementById('skip').onclick=()=>{ stopRest(); say(nextLine()); };
     updateRest();
   } else {
+    if(hold) updateHold();
     if(!st.noTimer) document.getElementById('timer').onclick=()=>startRest(st.rest);
     document.getElementById('primary').onclick=()=>{
       keepAwake();
+      if(toStart) return startHold();
       if(complete){ if(last) finishSession(); else go(S.step+1); return; }
       S.done[st.id]=done+1; save();
+      hold=null;
       if(done+1<st.sets){ startRest(st.rest); return; }
       if(last){ finishSession(); return; }
       go(S.step+1, !st.noTimer); if(!st.noTimer) startRest(st.rest);
@@ -417,7 +449,7 @@ document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return;
 const toTop=()=>{ if(scrollY||document.documentElement.scrollTop) scrollTo(0,0); };
 addEventListener('resize',()=>{ toTop(); setTimeout(toTop,300); });
 addEventListener('scroll',toTop);
-document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ if(rest) updateRest(); if(hang) updateHang(); if(wake===null && (rest||hang)) keepAwake(); }});
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ if(rest) updateRest(); if(hold) updateHold(); if(hang) updateHang(); if(wake===null && (rest||hang||hold)) keepAwake(); }});
 try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>View3D&&View3D.rebuild()); new MutationObserver(()=>View3D&&View3D.rebuild()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']}); }catch(e){}
 function confetti(){
   if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;

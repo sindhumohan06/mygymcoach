@@ -1,5 +1,6 @@
 // The workout, in order. Each exercise: id, name, anim (3D animation in figure3d.js),
-// reps (big + unit), sets, rest seconds, noTimer (no rest timer), muscle key labels
+// reps (big + unit), sets, rest seconds, noTimer (no rest timer), timed (a Start button
+// and a spoken count every 10 seconds, for holds), muscle key labels
 // (mpl primary, msl optional secondary), tips (how to do it) and mistakes ([mistake, fix]).
 const STEPS = [
   {
@@ -140,7 +141,7 @@ const STEPS = [
   },
   {
     id:'hang', name:'Dead hang', anim:'hang',
-    big:'Max', unit:'hold', sets:2, rest:60,
+    big:'Max', unit:'hold', sets:2, rest:60, timed:true,
     mpl:'Grip and forearms', msl:'Lats, traps',
     tips:[
       'Hang with straight arms and a firm grip.',
