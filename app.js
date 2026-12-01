@@ -276,7 +276,7 @@ function go(i, quiet){ tipsOpen=false; const was=S.step; S.step=Math.max(0,Math.
 
 function render(){
   const app=document.getElementById('app');
-  app.classList.remove('focus');
+  app.classList.remove('focus','first');
   if(hang) return renderHang(app);
   if(S.finished){
     const n = history.length, wk = weekCount();
@@ -327,18 +327,19 @@ function render(){
   }
   const st=STEPS[S.step], done=S.done[st.id]||0, complete=done>=st.sets, last=S.step===STEPS.length-1;
   const segs=STEPS.map((x,i)=>`<div class="seg ${i<S.step?'done':''} ${i===S.step?'now':''}"></div>`).join('');
-  const focus = done>0;
-  app.classList.toggle('focus', focus);
+  // Every set uses the same layout; set 1 also shows the muscle key under the demo
+  app.classList.add('focus');
+  app.classList.toggle('first', done===0);
   const primaryLabel = complete ? (last?'Finish session':'Next exercise') : 'Done';
-  // The exercise card is two short rows (name, then reps and set chip) so Done can be big; from set 2 it also holds the rest timer
-  const setChip = !rest && (focus || st.sets>1) ? chip(complete?(st.sets===1?'Done':'All sets done'):`Set ${frac(done+1,st.sets)}`) : '';
+  // The exercise card is two short rows (name, then reps and set chip) so Done can be big; while resting it also holds the rest timer
+  const setChip = !rest && (done>0 || st.sets>1) ? chip(complete?(st.sets===1?'Done':'All sets done'):`Set ${frac(done+1,st.sets)}`) : '';
   const restTimer = rest ? `<div class="rest" role="timer" aria-live="off">
       <div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--line)" stroke-width="7"/>
       <circle id="rc" cx="50" cy="50" r="46" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="0"/></svg>
       <div class="t" id="rt">${fmt((rest.end-Date.now())/1000)}</div></div>
-      <div class="restinfo">${focus&&!complete?chip(`Set ${frac(done+1,st.sets)} next`):'<div class="restlabel">Resting</div>'}
+      <div class="restinfo">${!complete?chip(`Set ${frac(done+1,st.sets)} next`):'<div class="restlabel">Resting</div>'}
       <div class="restbtns"><button class="small" id="plus">+15 s</button><button class="small fill" id="skip">Skip</button></div></div></div>` : '';
-  const restBlock = rest ? (focus ? '' : restTimer) :
+  const restBlock = rest ? '' :
     `<div class="actions"><button class="btn primary" id="primary"${!complete&&st.sets>1?` aria-label="Done, set ${done+1} of ${st.sets}"`:''}>${withIcon(complete?(last?'flag':'arrow'):'check', primaryLabel)}</button>${st.noTimer?'':`<button class="timerbtn" id="timer" aria-label="Start rest timer, ${fmt(st.rest)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.5 1.5M10 2.5h4M12 2.5V6"/></svg></button>`}</div>`;
 
   app.innerHTML = `
@@ -351,10 +352,10 @@ function render(){
       <div class="figwrap" id="figwrap">${View3D?'':NOFIG}</div>
       <div class="stagefoot"><div class="legend"><span><i class="k1"></i>${st.mpl}</span>${st.msl?`<span><i class="k2"></i>${st.msl}</span>`:''}</div></div></div>
     <div class="zone">
-    <div class="card${focus?' fcard':' ccard'}${focus&&rest?' resting':''}">
+    <div class="card fcard${rest?' resting':''}">
       <div class="namerow"><h1 class="name">${st.name}</h1><button class="tipsbtn" id="tipsbtn" aria-label="Form tips" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
       <div class="rx"><div class="reps"><span class="big">${st.big}</span><span class="unit">${st.unit}</span></div>${setChip}</div>
-      ${focus?restTimer:''}
+      ${restTimer}
     </div>
     ${restBlock}</div>
     <div class="scrim" id="scrim" ${tipsOpen?'':'hidden'}>
