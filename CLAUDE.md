@@ -16,8 +16,8 @@ A static site with no build step and no dependencies to install. Plain `<script>
 ## Workout screen
 
 - **The exercise card** is two short rows: the name with the info button, then big reps on the left and the "Set 2/3" chip on the right. Nothing else: form notes ("3–5 sec down", "clean reps") belong in the tips, and `unit` stays a word or two ("reps", "hold", "each way"). Keeping the card short is what leaves room for a big Done button.
-- **Set 1** of an exercise: a big 3D demo with the muscle key above the card. While resting, a compact rest card with a small ring sits below it.
-- **Set 2 on** (`.focus`): the same card with a big rest ring inside it while resting (with a "Set 2/3 next" chip), and a taller Done button. The card is only as tall as its content, and the demo takes the remaining height (at least 100px).
+- **Every set** uses the same layout (`.focus`): the card is only as tall as its content, a tall Done button sits below it, and the demo takes the remaining height (at least 100px). While resting, a big rest ring sits inside the card with just +15 s and Skip below it; the set chip is hidden.
+- **Set 1** (`.first`) also shows the muscle key at the bottom of the demo.
 - **Done** logs the set and starts the rest timer.
 - **Voice:** `say()` speaks via speechSynthesis: what's next when a rest ends (`nextLine()`: the name and reps for a new exercise, just "Set 2" for later sets), and a line at the finish. 10 seconds before a rest ends there's a single beep instead of speech (`beep(1)`); the rest ending gets three. `spoken()` turns `big`/`unit` into speakable text, so check it when adding new rep formats. iOS needs `unlockAudio()` (called on taps) to prime speech.
 
@@ -32,7 +32,7 @@ The owner has set these. Keep to them unless asked otherwise.
 - **Separation:** no borders on cards, chips, pills or icon buttons. Separate things by fill colour (`--surface` on `--bg`). Buttons need `border:0`, or the browser default border shows.
 - **Labels:** no small decorative labels; the owner doesn't read them. Prefer short forms like "3/9" and "Set 2/3".
 - **Counts:** build "n/total" with `frac()` so screen readers hear "n of total", and build set chips with `chip()`.
-- **Layout:** design for a phone in portrait, including short screens (568px tall). Check light and dark mode.
+- **Layout:** design for a phone in portrait, including short screens (568px tall). Check light and dark mode. Every screen fits the window and the page itself never scrolls (`overflow:hidden` on `html,body`, plus a scroll-to-top on resize, because turning an iPhone sideways and back can leave it scrolled down). Anything that needs scrolling scrolls inside its own box, like the calendar and the tips sheet.
 
 ## Checking changes
 

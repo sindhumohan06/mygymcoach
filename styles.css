@@ -17,7 +17,7 @@ img{max-width:100%}
   --bg:#0D0D0D; --surface:#1B1B1B; --ink:#F2F2F2; --muted:#A3A3A3; --line:#303030;
   --accent:#F2F2F2; --accent-ink:#0D0D0D; --band:#FFB547; --stage:#151515; --skin:#6F6F6F; --eq:#5E5E5E; --m1:#FF5A4E; --m2:#A14B42; --mm0:#313131; color-scheme:dark}
 [hidden]{display:none!important}
-html,body{height:100%;overscroll-behavior:none}
+html,body{height:100%;overscroll-behavior:none;overflow:hidden}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;-webkit-tap-highlight-color:transparent}
 .app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:14px;
@@ -49,7 +49,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16p
 .reps{display:flex;align-items:baseline;column-gap:8px;flex-wrap:wrap;min-width:0}
 .big{font-family:var(--display);font-weight:700;font-size:44px;line-height:1;letter-spacing:-0.02em;color:var(--accent);font-variant-numeric:tabular-nums}
 .namerow{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.namerow .name{min-width:0}
+.namerow .name{min-width:0;font-size:34px}
+@media (max-height:620px){.namerow .name{font-size:30px}}
 .tipsbtn{flex:none;width:44px;height:44px;margin:-10px -10px -10px 0;border:0;border-radius:50%;background:transparent;color:var(--accent);display:grid;place-items:center;cursor:pointer}
 .tipsbtn svg{width:26px;height:26px}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
@@ -84,22 +85,19 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring .t{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:28px;color:var(--ink);font-variant-numeric:tabular-nums}
 .restinfo{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
-.restlabel{font-family:var(--body);font-weight:700;font-size:15px;color:var(--muted)}
 .restbtns{display:flex;gap:8px;flex-wrap:wrap}
 .small{min-height:44px;padding:0 16px;border-radius:12px;font-family:var(--display);font-weight:700;font-size:16px;cursor:pointer;border:2px solid var(--accent);background:transparent;color:var(--accent)}
 .small.fill{background:var(--accent);color:var(--accent-ink)}
-/* After the first set the exercise card grows (big reps or rest ring) and the demo takes what's left. */
+/* The exercise card and Done button take what they need and the demo takes what's left; set 1 also shows the muscle key. */
 .zone{display:contents}
 .focus .stage{min-height:100px;padding:8px}
 .focus .stagefoot{display:none}
+.focus.first .stagefoot{display:flex}
 .focus .zone{display:flex;flex-direction:column;gap:14px}
 .fcard{background:var(--surface);border-radius:20px;padding:14px 18px}
-.ccard{background:var(--surface);border-radius:20px;padding:14px 18px}
 .setchip{flex:none;white-space:nowrap;font-family:var(--display);font-weight:700;font-size:17px;color:var(--accent);background:var(--bg);border-radius:999px;padding:6px 14px;font-variant-numeric:tabular-nums}
 .setchip .of{color:var(--muted)}
 .rx .setchip{font-size:20px;padding:9px 14px}
-.restinfo .setchip{align-self:flex-start}
-.fcard .restinfo .setchip{align-self:center}
 .zone .actions .btn{min-height:clamp(72px,12vh,100px);font-size:24px}
 .zone .timerbtn{width:72px;height:auto}
 .focus .actions .btn{min-height:clamp(104px,22vh,180px);font-size:28px}
@@ -109,7 +107,6 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .fcard .ring .t{font-size:48px}
 @media (max-height:620px){.stage{min-height:200px}.fcard .ring{width:96px;height:96px}.fcard .ring .t{font-size:28px}}
 .fcard .restinfo{flex:none;align-items:center;text-align:center;gap:12px}
-.fcard .restlabel{font-size:17px}
 .fcard .small{min-height:56px;padding:0 26px;font-size:18px}
 .screen{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px}
 .plabel.left{text-align:left}
