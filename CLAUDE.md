@@ -19,7 +19,7 @@ A static site with no build step and no dependencies to install. Plain `<script>
 - **Every set** uses the same layout (`.focus`): the card is only as tall as its content, a tall Done button sits below it, and the demo takes the remaining height (at least 100px). While resting, a big rest ring sits inside the card with just +15 s and Skip below it; the set chip is hidden.
 - **Set 1** (`.first`) also shows the muscle key at the bottom of the demo.
 - **Done** logs the set and starts the rest timer.
-- **Voice:** `say()` speaks via speechSynthesis: what's next when a rest ends (`nextLine()`: the name and reps for a new exercise, just "Set 2" for later sets), and a line at the finish. 10 seconds before a rest ends there's a single beep instead of speech (`beep(1)`); the rest ending gets three. `spoken()` turns `big`/`unit` into speakable text, so check it when adding new rep formats. iOS needs `unlockAudio()` (called on taps) to prime speech.
+- **Voice:** `say()` speaks via speechSynthesis: what's next when a rest ends (`nextLine()`: the name and reps for a new exercise, nothing for later sets of the same one, so music isn't interrupted), and a line at the finish. 10 seconds before a rest ends there are two beeps (`beep(2)`); the rest ending gets three. `spoken()` turns `big`/`unit` into speakable text, so check it when adding new rep formats. iOS needs `unlockAudio()` (called on taps) to prime speech.
 
 ## Hang practice
 

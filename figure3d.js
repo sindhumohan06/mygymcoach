@@ -34,11 +34,12 @@ const View3D = (() => {
   const easyA = {...active, sh:-0.04, P:[0,1.2,0], toe:nrm([0,-0.2,1]), LF:[-0.1,0.53,0.02], RF:[0.1,0.53,0.02]}, easyB = {...easyA, P:[0,1.21,-0.02]};
   E.easyhang = { cam:{az:215, el:10, dist:4.2, ty:1.3}, bar:true, chair:true, chairZ:0, keys:[0,2,4], poses:[easyA, easyB], seq:[0,1,0], muscles:{fa:'m1'}};
 
-  const rowBot = { lat:[0,0,1], toe:[-1,0,0], sh:-0.05, P:[0.25,0.92,0], N:[-0.26,0.98,0],
-    LH:[-0.46,0.52,-0.2], RH:[-0.24,0.4,0.22], LF:[0.02,0.08,-0.2], RF:[0.36,0.08,0.24],
-    poles:{LE:[0.3,0,-1], RE:[0.4,0,0.6], LK:[-1,0,0], RK:[-1,0,0]}, db:['R'], dbAxis:[1,0,0]};
-  const rowTop = {...rowBot, RH:[0.02,0.82,0.22], poles:{...rowBot.poles, RE:[0.5,1,0.3]}};
-  E.row = { cam:{az:28, el:18, dist:2.9, ty:0.65, tx:0}, bench:true, keys:[0,0.9,1.4,2.6], poses:[rowBot,rowTop], seq:[0,1,1,0], muscles:{lats:'m1', uaR:'m2', deltR:'m2'}};
+  // Seated band row: sitting on the floor, legs out straight, band looped round the soles of the feet
+  const rowOut = { lat:[0,0,1], toe:nrm([-0.25,1,0]), sh:0.02, P:[0,0.14,0], N:[-0.04,0.64,0],
+    LH:[-0.53,0.36,-0.15], RH:[-0.53,0.36,0.15], LF:[-0.82,0.07,-0.1], RF:[-0.82,0.07,0.1],
+    poles:{LE:[0,-1,-0.3], RE:[0,-1,0.3], LK:[0,1,0], RK:[0,1,0]}};
+  const rowIn = {...rowOut, sh:-0.04, N:[0.01,0.645,0], LH:[-0.12,0.36,-0.2], RH:[-0.12,0.36,0.2], poles:{...rowOut.poles, LE:[1,-0.3,-0.25], RE:[1,-0.3,0.25]}};
+  E.row = { cam:{az:40, el:16, dist:2.3, ty:0.32, tx:-0.42}, rowband:true, keys:[0,0.9,1.9,4.4], poses:[rowOut,rowIn], seq:[0,1,1,0], muscles:{lats:'m1', ua:'m2', delt:'m2'}};
 
   // th: body angle from the floor; Fx: feet distance from the hands; Hy: hand height (table edge or floor)
   const pushPose = (th, Fx = 0.81, Hy = 0.78) => { const r = th*Math.PI/180, c = Math.cos(r), s = Math.sin(r), Fy = 0.1;
@@ -74,8 +75,7 @@ const View3D = (() => {
 
   function makeMats(){
     const m = c => new T.MeshStandardMaterial({color:col(c), roughness:0.62, metalness:0.02});
-    return { skin:m('--skin'), m1:m('--m1'), m2:m('--m2'), eq:new T.MeshStandardMaterial({color:col('--eq'), roughness:0.5, metalness:0.25}),
-      db:new T.MeshStandardMaterial({color:col('--ink'), roughness:0.4, metalness:0.5}), band:new T.MeshStandardMaterial({color:col('--band'), roughness:0.7}) };
+    return { skin:m('--skin'), m1:m('--m1'), m2:m('--m2'), eq:new T.MeshStandardMaterial({color:col('--eq'), roughness:0.5, metalness:0.25}), band:new T.MeshStandardMaterial({color:col('--band'), roughness:0.7}) };
   }
   const SPH = new T.SphereGeometry(1, 28, 20), CYL = new T.CylinderGeometry(1, 1, 1, 24, 1, true);
   function capsule(r, mat){ const g = new T.Group();
@@ -104,7 +104,6 @@ const View3D = (() => {
     if (def.bar){ rod(V(-0.62,BAR_Y,0), V(0.62,BAR_Y,0), 0.018, eq); rod(V(-0.62,BAR_Y,0), V(-0.62,BAR_Y,-0.18), 0.022, eq); rod(V(0.62,BAR_Y,0), V(0.62,BAR_Y,-0.18), 0.022, eq);
       box(0.08, 0.5, 0.04, -0.66, BAR_Y-0.05, -0.2, eq); box(0.08, 0.5, 0.04, 0.66, BAR_Y-0.05, -0.2, eq); }
     if (def.chair){ const cz = def.chairZ ?? -0.5; box(0.44,0.04,0.42, 0,0.46,cz, eq); [[-0.19,-0.19],[0.19,-0.19],[-0.19,0.19],[0.19,0.19]].forEach(([x,z]) => box(0.03,0.44,0.03, x,0.22,cz+z, eq)); }
-    if (def.bench){ box(0.5,0.04,0.44, -0.5,0.46,-0.18, eq); [[-0.72,-0.37],[-0.28,-0.37],[-0.72,0.01],[-0.28,0.01]].forEach(([x,z]) => box(0.03,0.44,0.03, x,0.22,z, eq)); }
     if (def.table){ box(0.8,0.04,0.9, -0.38,0.76,0, eq); [[-0.74,-0.4],[-0.04,-0.4],[-0.74,0.4],[-0.04,0.4]].forEach(([x,z]) => box(0.04,0.74,0.04, x,0.37,z, eq)); }
     if (def.treadmill){ box(1.5,0.07,0.6, 0.1,0.035,0, eq); rod(V(-0.6,0.07,-0.28), V(-0.72,1.15,-0.28), 0.02, eq); rod(V(-0.6,0.07,0.28), V(-0.72,1.15,0.28), 0.02, eq);
       box(0.12,0.22,0.6, -0.74,1.2,0, eq); rod(V(-0.68,1.05,-0.28), V(-0.35,1.0,-0.3), 0.016, eq); rod(V(-0.68,1.05,0.28), V(-0.35,1.0,0.3), 0.016, eq); }
@@ -120,16 +119,12 @@ const View3D = (() => {
       dL: new T.Mesh(SPH, mat(mc.deltL ? 'deltL' : 'delt')), dR: new T.Mesh(SPH, mat(mc.deltR ? 'deltR' : 'delt')),
       hL: new T.Mesh(SPH, mats.skin), hR: new T.Mesh(SPH, mats.skin),
       thL: capsule(0.068, mat('thigh')), thR: capsule(0.068, mat('thigh')), shL: capsule(0.05, mat('shin')), shR: capsule(0.05, mat('shin')),
-      ftL: capsule(0.038, mats.skin), ftR: capsule(0.038, mats.skin), dbs:{}
+      ftL: capsule(0.038, mats.skin), ftR: capsule(0.038, mats.skin)
     };
     [rig.dL, rig.dR].forEach(d => { d.scale.setScalar(0.062); d.castShadow = true; });
     [rig.hL, rig.hR].forEach(d => { d.scale.set(0.045,0.05,0.04); d.castShadow = true; });
     Object.values(rig).forEach(o => { if (o && o.isObject3D) scene.add(o); });
     if (def.pullband){ rig.pband = capsule(0.012, mats.band); scene.add(rig.pband); }
-    const dbList = new Set(def.poses.flatMap(p => p.db || []));
-    dbList.forEach(s => { const g = new T.Group(); const h = new T.Mesh(new T.CylinderGeometry(0.016,0.016,0.16,12), mats.db);
-      const p1 = new T.Mesh(new T.CylinderGeometry(0.055,0.055,0.05,20), mats.db), p2 = p1.clone();
-      p1.position.y = 0.08; p2.position.y = -0.08; [h,p1,p2].forEach(m => { m.castShadow = true; g.add(m); }); scene.add(g); rig.dbs[s] = g; });
     const c = def.cam; az = c.az*Math.PI/180; el = c.el*Math.PI/180; startT = performance.now();
   }
 
@@ -168,16 +163,20 @@ const View3D = (() => {
     rig.dL.position.copy(LS); rig.dR.position.copy(RS);
     [['L', LS, 'LH', 'LE', rig.uaL, rig.faL, rig.hL], ['R', RS, 'RH', 'RE', rig.uaR, rig.faR, rig.hR]].forEach(([s, Sh, hk, ek, ua, fa, hand]) => {
       const [E2, W] = ik(Sh, V(...p[hk]), L_UA, L_FA, p.poles[ek]); ua.set(Sh, E2); fa.set(E2, W);
-      const dir = W.clone().sub(E2).normalize(); hand.position.copy(W).addScaledVector(dir, 0.035); hand.quaternion.setFromUnitVectors(V(0,1,0), dir);
-      if (rig.dbs[s]){ rig.dbs[s].position.copy(W).addScaledVector(dir, 0.04); rig.dbs[s].quaternion.setFromUnitVectors(V(0,1,0), V(...(p.dbAxis||[0,0,1])).normalize()); } });
+      const dir = W.clone().sub(E2).normalize(); hand.position.copy(W).addScaledVector(dir, 0.035); hand.quaternion.setFromUnitVectors(V(0,1,0), dir); });
     if (rig.pband) rig.pband.set(rig.hL.position, rig.hR.position);
     const toe = V(...p.toe).normalize();
     [['L', -1, 'LF', 'LK', rig.thL, rig.shL, rig.ftL], ['R', 1, 'RF', 'RK', rig.thR, rig.shR, rig.ftR]].forEach(([s, sg, fk, kk, th, sh, ft]) => {
       const H = Hp(sg), [K, A] = ik(H, V(...p[fk]), L_TH, L_SH, p.poles[kk]); th.set(H, K); sh.set(K, A); ft.set(A, A.clone().addScaledVector(toe, 0.15));
-      if (s === 'L') rig._knee = K; });
+      if (s === 'L') rig._knee = K; rig['_ft'+s] = A.clone().addScaledVector(toe, 0.11); });
     if (def.band){ if (bandMesh){ scene.remove(bandMesh); bandMesh.geometry.dispose(); }
       const K = rig._knee, top = BAR_Y;
       const pts = [V(-0.05,top,0), V(-0.05,(top+K.y)/2, (K.z)/2), V(K.x-0.04, K.y-0.07, K.z+0.02), V(K.x+0.05, K.y-0.07, K.z+0.02), V(0.03,(top+K.y)/2,(K.z)/2), V(0.03,top,0)];
+      bandMesh = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 48, 0.011, 8, false), mats.band); scene.add(bandMesh); }
+    if (def.rowband){ if (bandMesh){ scene.remove(bandMesh); bandMesh.geometry.dispose(); }
+      // hand → round the sole of each foot → other hand
+      const fl = rig._ftL, fr = rig._ftR, back = V(-0.04, 0, 0);
+      const pts = [rig.hL.position.clone(), fl.clone().add(back), fl.clone().add(back).add(V(0,-0.05,0.05)), fr.clone().add(back).add(V(0,-0.05,-0.05)), fr.clone().add(back), rig.hR.position.clone()];
       bandMesh = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 48, 0.011, 8, false), mats.band); scene.add(bandMesh); }
   }
 
