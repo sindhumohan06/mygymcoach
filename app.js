@@ -130,7 +130,7 @@ try{ if(navigator.audioSession) navigator.audioSession.type='transient'; }catch(
 // A running AudioContext holds on to the phone's audio, which stops paused music resuming, so only run it while beeping
 let quiet;
 function hushAudio(after){ clearTimeout(quiet); quiet=setTimeout(()=>{ try{ audio && audio.state==='running' && audio.suspend(); }catch(e){} }, after); }
-// Three beeps and a double buzz end a rest; one beep and a short buzz warn of 10 seconds left
+// Three beeps and buzzes end a rest; two warn of 10 seconds left
 function beep(n=3){
   try{
     audio = audio || new (window.AudioContext||window.webkitAudioContext)();
@@ -139,13 +139,14 @@ function beep(n=3){
       g.gain.setValueAtTime(0.0001,audio.currentTime+t); g.gain.exponentialRampToValueAtTime(0.3,audio.currentTime+t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,audio.currentTime+t+0.18);
       o.start(audio.currentTime+t); o.stop(audio.currentTime+t+0.2); });
   }catch(e){}
-  try{ navigator.vibrate && navigator.vibrate(n>1?[200,100,200]:200); }catch(e){}
+  try{ navigator.vibrate && navigator.vibrate([200,100,200,100,200].slice(0,2*n-1)); }catch(e){}
 }
 function unlockAudio(){ try{ audio = audio || new (window.AudioContext||window.webkitAudioContext)(); audio.resume && audio.resume(); hushAudio(300); }catch(e){}
   // iOS only lets a page speak after it has spoken once during a tap, so prime it silently
   try{ if(!voiceReady && window.speechSynthesis){ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); voiceReady=true; } }catch(e){} }
 
-// Spoken announcements: each exercise as you move to it, what's next when a rest ends or is skipped, and a beep 10 seconds before
+// Spoken announcements: each exercise as you move to it, and the next exercise when a rest ends or is skipped.
+// Later sets of the same exercise get only beeps, so music isn't interrupted
 let voiceReady = false, warned = false;
 let talking = false;
 function say(text, delay){
@@ -164,8 +165,8 @@ const spoken = t => t.replace(/(\d)\s*s\+/g,'$1 seconds or more').replace(/\s\+\
 function nextLine(lead){
   const st=STEPS[S.step], done=S.done[st.id]||0;
   if(done>=st.sets) return '';
-  // A new exercise says its name and reps (set 1 goes without saying); later sets only say the set number
-  if(done>0) return `Set ${done+1}.`;
+  // A new exercise says its name and reps (set 1 goes without saying); later sets say nothing, the beeps are enough
+  if(done>0) return '';
   return `${lead||'Next up'}, ${st.name}. ${spoken(`${st.big} ${st.unit}`)}.`;
 }
 
@@ -180,7 +181,7 @@ function updateRest(){
   if(!rest) return;
   const left = (rest.end-Date.now())/1000;
   if(left<=0){ beep(); { const l=nextLine(); if(l) say(l, 700); } stopRest(); return; }
-  if(!warned && left<=10){ warned=true; beep(1); }
+  if(!warned && left<=10){ warned=true; beep(2); }
   const t=document.getElementById('rt'), c=document.getElementById('rc');
   if(t) t.textContent = fmt(left);
   if(c) c.style.strokeDashoffset = String(289*(1-left/rest.total));
