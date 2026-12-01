@@ -411,6 +411,11 @@ document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return;
   if(tipsOpen){ tipsOpen=false; const sc=document.getElementById('scrim'); if(sc) sc.hidden=true; }
   if(leaveOpen){ leaveOpen=false; const sc=document.getElementById('leavescrim'); if(sc) sc.hidden=true; }
   if(removeDay){ removeDay=null; const sc=document.getElementById('rmscrim'); if(sc) sc.hidden=true; } });
+// Each screen fits the window, so the page itself never scrolls. Turning the phone sideways can still leave
+// it scrolled down on iOS, hiding the top bar once it's upright again, so snap back to the top.
+const toTop=()=>{ if(scrollY||document.documentElement.scrollTop) scrollTo(0,0); };
+addEventListener('resize',()=>{ toTop(); setTimeout(toTop,300); });
+addEventListener('scroll',toTop);
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ if(rest) updateRest(); if(hang) updateHang(); if(wake===null && (rest||hang)) keepAwake(); }});
 try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>View3D&&View3D.rebuild()); new MutationObserver(()=>View3D&&View3D.rebuild()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']}); }catch(e){}
 function confetti(){

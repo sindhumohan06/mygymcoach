@@ -32,7 +32,7 @@ The owner has set these. Keep to them unless asked otherwise.
 - **Separation:** no borders on cards, chips, pills or icon buttons. Separate things by fill colour (`--surface` on `--bg`). Buttons need `border:0`, or the browser default border shows.
 - **Labels:** no small decorative labels; the owner doesn't read them. Prefer short forms like "3/9" and "Set 2/3".
 - **Counts:** build "n/total" with `frac()` so screen readers hear "n of total", and build set chips with `chip()`.
-- **Layout:** design for a phone in portrait, including short screens (568px tall). Check light and dark mode.
+- **Layout:** design for a phone in portrait, including short screens (568px tall). Check light and dark mode. Every screen fits the window and the page itself never scrolls (`overflow:hidden` on `html,body`, plus a scroll-to-top on resize, because turning an iPhone sideways and back can leave it scrolled down). Anything that needs scrolling scrolls inside its own box, like the calendar and the tips sheet.
 
 ## Checking changes
 
