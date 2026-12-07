@@ -6,7 +6,7 @@ A personal workout app for working towards a first pull-up. It's used one-handed
 
 A static site with no build step and no dependencies to install. Plain `<script>` tags (not modules) load in order and share top-level names, so keep that order: three.js, `figure3d.js`, `exercises.js`, `app.js`.
 
-- **`index.html`**: the page shell: meta tags, the `#app` container and the script tags.
+- **`index.html`**: the page shell: meta tags, the `#app` container and the script tags. The local CSS and JS links carry `?v=<date>` so phones fetch fresh copies: whenever you change `styles.css` or a `.js` file, set every `?v=` on those four links to today's date (add `-2`, `-3` for more releases that day).
 - **`styles.css`**: theme tokens on `:root`, with the dark theme repeated under `prefers-color-scheme` and `[data-theme="dark"]`. Change both dark blocks together.
 - **`figure3d.js`**: `View3D`, the three.js (r128, loaded from cdnjs) figure. Each animation in `E` has camera settings, keyframe poses (limbs solved with 2-bone IK) and a `muscles` map that colours body parts with `--m1` (primary) or `--m2` (secondary).
 - **`exercises.js`**: `STEPS`, the workout in order. Each exercise has a name, the animation key `anim`, reps (`big` + `unit`), `sets`, `rest` seconds, the muscle key labels `mpl`/`msl`, `tips` (how to do it) and `mistakes` (`[mistake, fix]` pairs). The tips sheet renders both lists, so every exercise needs both. Keep `mpl`/`msl` in step with the animation's `muscles` map (`msl` is optional, for when nothing is coloured `m2`), and keep one tip or mistake per line.
