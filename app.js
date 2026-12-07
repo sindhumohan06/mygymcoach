@@ -449,6 +449,9 @@ document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return;
 const toTop=()=>{ if(scrollY||document.documentElement.scrollTop) scrollTo(0,0); };
 addEventListener('resize',()=>{ toTop(); setTimeout(toTop,300); });
 addEventListener('scroll',toTop);
+// No zooming, so it feels like an app: iOS ignores user-scalable=no, so block its pinch gesture here
+// (touch-action:manipulation in the CSS stops double-tap zoom).
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ if(rest) updateRest(); if(hold) updateHold(); if(hang) updateHang(); if(wake===null && (rest||hang||hold)) keepAwake(); }});
 try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>View3D&&View3D.rebuild()); new MutationObserver(()=>View3D&&View3D.rebuild()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']}); }catch(e){}
 function confetti(){
