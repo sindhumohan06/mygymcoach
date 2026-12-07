@@ -4,37 +4,6 @@
 // (mpl primary, msl optional secondary), tips (how to do it) and mistakes ([mistake, fix]).
 const STEPS = [
   {
-    id:'circ', name:'Arm circles', anim:'circ',
-    big:'10', unit:'each way', sets:1, rest:0, noTimer:true,
-    mpl:'Shoulders', msl:'Upper back',
-    tips:[
-      'Stand tall with your arms straight out to the sides.',
-      'Make small circles first, then gradually bigger ones.',
-      '10 forwards, then 10 backwards.',
-    ],
-    mistakes:[
-      ['Shrugging your shoulders up', 'Keep your shoulders down and relaxed, neck long.'],
-      ['Going big straight away', 'Start with small circles and widen them gradually. Stop short of any pinch.'],
-      ['Letting your arms droop or bend', 'Keep your arms straight and level with your shoulders.'],
-    ],
-  },
-  {
-    id:'pull', name:'Band pull-aparts', anim:'pull',
-    big:'15', unit:'reps', sets:1, rest:0, noTimer:true,
-    mpl:'Upper back', msl:'Rear shoulders',
-    tips:[
-      'Hold the band at chest height with straight arms, hands shoulder-width apart.',
-      'Pull it apart until it touches your chest, squeezing your shoulder blades together.',
-      'Return slowly. Keep your shoulders down, away from your ears.',
-    ],
-    mistakes:[
-      ['Shrugging towards your ears', 'Keep your shoulders down and squeeze your shoulder blades together and down.'],
-      ['Bending your elbows', 'Keep your arms straight. Bent elbows turn it into a row and take the work off your upper back.'],
-      ['Arching your lower back to finish the rep', "Brace your abs and keep your ribs down. If you can't, grip the band wider or use a lighter one."],
-      ['Letting the band snap back', 'Control the return. Take about 2 seconds to bring your hands back together.'],
-    ],
-  },
-  {
     id:'scap', name:'Scapular pulls', anim:'scap',
     big:'6–8', unit:'reps', sets:3, rest:60,
     mpl:'Lower traps and lats',
