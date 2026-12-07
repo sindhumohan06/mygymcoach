@@ -51,17 +51,6 @@ const View3D = (() => {
   // Push-up negative on the floor: hold the top, lower over about 4 seconds, then back up to reset
   E.pushneg = { cam:{az:-30, el:10, dist:2.9, ty:0.3, tx:0.6}, keys:[0,0.7,4.9,5.6,6.6], poses:[pushPose(23, 1.27, 0.02), pushPose(10.5, 1.27, 0.02)], seq:[0,0,1,1,0], muscles:{pecs:'m1', ua:'m2', delt:'m2', abs:'m2'}};
 
-  const stand = (LH, RH) => ({ lat:[0,0,1], toe:[-1,0,0], sh:-0.05, P:[0,0.96,0], N:[0,1.46,0],
-    LF:[0,0.06,-0.11], RF:[0,0.06,0.11], LH, RH, poles:{LE:[0,-1,0.2], RE:[0,-1,-0.2], LK:[-1,0,0], RK:[-1,0,0]} });
-  E.circ = (() => { const R = 0.09, poses = [];
-    for (let k = 0; k < 8; k++){ const a = k*Math.PI/4, dx = -Math.sin(a)*R, dy = Math.cos(a)*R; poses.push(stand([dx,1.41+dy,-0.71],[dx,1.41+dy,0.71])); }
-    const keys = [0], seq = [0]; let t = 0; const add = i => { t += 0.15; keys.push(+t.toFixed(2)); seq.push(i); };
-    for (let l = 0; l < 2; l++) for (let k = 1; k <= 8; k++) add(k % 8);
-    for (let l = 0; l < 2; l++) for (let k = 7; k >= 0; k--) add(k);
-    return { cam:{az:145, el:8, dist:3.2, ty:0.95}, keys, poses, seq, muscles:{delt:'m1', lats:'m2'} }; })();
-  E.pull = { cam:{az:135, el:12, dist:3.2, ty:1.0}, pullband:true, keys:[0,0.9,1.3,2.2,2.6],
-    poses:[stand([-0.53,1.37,-0.2],[-0.53,1.37,0.2]), stand([-0.12,1.37,-0.69],[-0.12,1.37,0.69])], seq:[0,1,1,0,0], muscles:{lats:'m1', delt:'m2'} };
-
   // ---- renderer ----
   const canvas = document.createElement('canvas'); canvas.className = 'c3d';
   const renderer = new T.WebGLRenderer({canvas, antialias:true, alpha:true});
@@ -124,7 +113,6 @@ const View3D = (() => {
     [rig.dL, rig.dR].forEach(d => { d.scale.setScalar(0.062); d.castShadow = true; });
     [rig.hL, rig.hR].forEach(d => { d.scale.set(0.045,0.05,0.04); d.castShadow = true; });
     Object.values(rig).forEach(o => { if (o && o.isObject3D) scene.add(o); });
-    if (def.pullband){ rig.pband = capsule(0.012, mats.band); scene.add(rig.pband); }
     const c = def.cam; az = c.az*Math.PI/180; el = c.el*Math.PI/180; startT = performance.now();
   }
 
@@ -164,7 +152,6 @@ const View3D = (() => {
     [['L', LS, 'LH', 'LE', rig.uaL, rig.faL, rig.hL], ['R', RS, 'RH', 'RE', rig.uaR, rig.faR, rig.hR]].forEach(([s, Sh, hk, ek, ua, fa, hand]) => {
       const [E2, W] = ik(Sh, V(...p[hk]), L_UA, L_FA, p.poles[ek]); ua.set(Sh, E2); fa.set(E2, W);
       const dir = W.clone().sub(E2).normalize(); hand.position.copy(W).addScaledVector(dir, 0.035); hand.quaternion.setFromUnitVectors(V(0,1,0), dir); });
-    if (rig.pband) rig.pband.set(rig.hL.position, rig.hR.position);
     const toe = V(...p.toe).normalize();
     [['L', -1, 'LF', 'LK', rig.thL, rig.shL, rig.ftL], ['R', 1, 'RF', 'RK', rig.thR, rig.shR, rig.ftR]].forEach(([s, sg, fk, kk, th, sh, ft]) => {
       const H = Hp(sg), [K, A] = ik(H, V(...p[fk]), L_TH, L_SH, p.poles[kk]); th.set(H, K); sh.set(K, A); ft.set(A, A.clone().addScaledVector(toe, 0.15));
