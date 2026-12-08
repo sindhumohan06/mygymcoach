@@ -109,6 +109,22 @@ const STEPS = [
     ],
   },
   {
+    id:'floorpress', name:'Dumbbell floor press', anim:'floorpress',
+    big:'10', unit:'reps', sets:3, rest:60,
+    mpl:'Chest', msl:'Triceps, front shoulders',
+    tips:[
+      'Start with a 5 kg pair. Move up to 7.5 kg, then 10 kg.',
+      'Lie on your back, knees bent, feet flat.',
+      'Upper arms at about 45° from your body, not flared straight out.',
+      'Lower slowly until your upper arms touch the floor, pause, then press up.',
+      'Squeeze the dumbbells toward each other as you press, to feel it in your chest.',
+      'When 3 × 10 feels easy, use the next weight up.',
+    ],
+    mistakes:[
+      ['Bouncing your elbows off the floor', 'Pause for a moment at the bottom instead.'],
+    ],
+  },
+  {
     id:'hang', name:'Dead hang', anim:'hang',
     big:'Max', unit:'hold', sets:2, rest:60, timed:true,
     mpl:'Grip and forearms', msl:'Lats, traps',
