@@ -51,6 +51,13 @@ const View3D = (() => {
   // Push-up negative on the floor: hold the top, lower over about 4 seconds, then back up to reset
   E.pushneg = { cam:{az:-30, el:10, dist:2.9, ty:0.3, tx:0.6}, keys:[0,0.7,4.9,5.6,6.6], poses:[pushPose(23, 1.27, 0.02), pushPose(10.5, 1.27, 0.02)], seq:[0,0,1,1,0], muscles:{pecs:'m1', ua:'m2', delt:'m2', abs:'m2'}};
 
+  // Dumbbell floor press: on the back, knees bent, feet flat; upper arms ~45° from the body, down to the floor and back up
+  const fpBot = { lat:[0,0,-1], toe:nrm([1,-0.15,0]), sh:-0.04, P:[0.3,0.11,0], N:[-0.2,0.11,0],
+    LH:[0.02,0.33,0.37], RH:[0.02,0.33,-0.37], LF:[0.92,0.06,0.12], RF:[0.92,0.06,-0.12],
+    poles:{LE:[0.6,-1,1], RE:[0.6,-1,-1], LK:[0,1,0], RK:[0,1,0]}};
+  const fpTop = {...fpBot, LH:[-0.1,0.66,0.14], RH:[-0.1,0.66,-0.14], poles:{...fpBot.poles, LE:[0.6,-0.3,1], RE:[0.6,-0.3,-1]}};
+  E.floorpress = { cam:{az:15, el:18, dist:3.1, ty:0.25, tx:0.3}, dumbbells:true, keys:[0,0.4,2.4,3.0,4.0], poses:[fpTop, fpBot], seq:[0,0,1,1,0], muscles:{pecs:'m1', ua:'m2', delt:'m2'}};
+
   // ---- renderer ----
   const canvas = document.createElement('canvas'); canvas.className = 'c3d';
   const renderer = new T.WebGLRenderer({canvas, antialias:true, alpha:true});
@@ -79,6 +86,11 @@ const View3D = (() => {
     e.set = (c, lat, u, f) => { e.matrix.makeBasis(lat.clone().multiplyScalar(rx), u.clone().multiplyScalar(ry), f.clone().multiplyScalar(rz)); e.matrix.setPosition(c); };
     return e; }
   function box(w, h, d, x, y, z, mat){ const b = new T.Mesh(new T.BoxGeometry(w,h,d), mat); b.position.set(x,y,z); b.castShadow = b.receiveShadow = true; scene.add(b); return b; }
+  // handle along z (the body's left-right axis when lying down), a plate at each end
+  function dumbbell(mat){ const g = new T.Group(), h = new T.Mesh(new T.CylinderGeometry(0.016,0.016,0.2,16), mat);
+    h.rotation.x = Math.PI/2; h.castShadow = true; g.add(h);
+    [-0.085, 0.085].forEach(z => { const p = new T.Mesh(new T.CylinderGeometry(0.05,0.05,0.05,24), mat); p.rotation.x = Math.PI/2; p.position.z = z; p.castShadow = true; g.add(p); });
+    return g; }
   function rod(a, b, r, mat){ const c = capsule(r, mat); c.set(a, b); scene.add(c); return c; }
 
   function buildScene(key){
@@ -108,7 +120,8 @@ const View3D = (() => {
       dL: new T.Mesh(SPH, mat(mc.deltL ? 'deltL' : 'delt')), dR: new T.Mesh(SPH, mat(mc.deltR ? 'deltR' : 'delt')),
       hL: new T.Mesh(SPH, mats.skin), hR: new T.Mesh(SPH, mats.skin),
       thL: capsule(0.068, mat('thigh')), thR: capsule(0.068, mat('thigh')), shL: capsule(0.05, mat('shin')), shR: capsule(0.05, mat('shin')),
-      ftL: capsule(0.038, mats.skin), ftR: capsule(0.038, mats.skin)
+      ftL: capsule(0.038, mats.skin), ftR: capsule(0.038, mats.skin),
+      dbL: def.dumbbells ? dumbbell(eq) : null, dbR: def.dumbbells ? dumbbell(eq) : null
     };
     [rig.dL, rig.dR].forEach(d => { d.scale.setScalar(0.062); d.castShadow = true; });
     [rig.hL, rig.hR].forEach(d => { d.scale.set(0.045,0.05,0.04); d.castShadow = true; });
@@ -156,6 +169,7 @@ const View3D = (() => {
     [['L', -1, 'LF', 'LK', rig.thL, rig.shL, rig.ftL], ['R', 1, 'RF', 'RK', rig.thR, rig.shR, rig.ftR]].forEach(([s, sg, fk, kk, th, sh, ft]) => {
       const H = Hp(sg), [K, A] = ik(H, V(...p[fk]), L_TH, L_SH, p.poles[kk]); th.set(H, K); sh.set(K, A); ft.set(A, A.clone().addScaledVector(toe, 0.15));
       if (s === 'L') rig._knee = K; rig['_ft'+s] = A.clone().addScaledVector(toe, 0.11); });
+    if (rig.dbL){ rig.dbL.position.copy(rig.hL.position); rig.dbR.position.copy(rig.hR.position); }
     if (def.band){ if (bandMesh){ scene.remove(bandMesh); bandMesh.geometry.dispose(); }
       const K = rig._knee, top = BAR_Y;
       const pts = [V(-0.05,top,0), V(-0.05,(top+K.y)/2, (K.z)/2), V(K.x-0.04, K.y-0.07, K.z+0.02), V(K.x+0.05, K.y-0.07, K.z+0.02), V(0.03,(top+K.y)/2,(K.z)/2), V(0.03,top,0)];
