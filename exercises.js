@@ -12,6 +12,7 @@ const STEPS = [
       'Pull your shoulder blades down and back, like putting them in your back pockets.',
       'Elbows stay locked. The movement is small.',
       'This teaches your back, not your arms, to start every pull.',
+      'Hold the top for 2 seconds on each rep.',
     ],
     mistakes:[
       ['Bending your elbows', 'Your arms stay straight the whole time. Only your shoulder blades move.'],
@@ -21,12 +22,14 @@ const STEPS = [
   },
   {
     id:'neg', name:'Pull-up negatives', anim:'neg',
-    big:'3', unit:'reps', sets:3, rest:90,
+    big:'3', unit:'reps', sets:2, rest:90,
     mpl:'Lats and upper back', msl:'Biceps, forearms, rear shoulders',
     tips:[
       "Start with your chin already over the bar. Step off the chair, don't jump up.",
       'Lower as slowly as you can, 3–5 seconds, all the way to straight arms.',
       "Fight the bottom half. That's where people drop.",
+      'Pause 2–3 seconds at three points: chin over the bar, elbows at 90°, just above straight arms.',
+      'If you drop at the same spot every time, hold just above it as long as you can.',
       'Step back up on the chair for each rep.',
       'Only use the 2 small bands if you drop in under 2 seconds.',
     ],
@@ -35,6 +38,23 @@ const STEPS = [
       ['Stopping before your arms are straight', 'Lower all the way to a full hang. The bottom is where you build the strength to start a pull-up.'],
       ['Jumping up to the top', 'Step up from the chair so you start each rep controlled, chin already over the bar.'],
       ['Kicking or swinging your legs', 'Keep your legs together and slightly in front of you, with your abs tight.'],
+    ],
+  },
+  {
+    id:'bandpull', name:'Banded pull-ups', anim:'bandpull',
+    big:'Max', unit:'reps', sets:3, rest:120,
+    mpl:'Lats and upper back', msl:'Biceps, forearms',
+    tips:[
+      'Palms facing away, hands just wider than shoulders.',
+      'Pull your shoulders down first, then pull up.',
+      'Clean reps only. Stop when your form breaks.',
+      'At 5+ reps for all sets, switch to a lighter band.',
+    ],
+    mistakes:[
+      ['Pulling with just your arms', 'Start each rep by pulling your shoulders down, then drive your elbows towards your ribs.'],
+      ['Half reps', 'Go from straight arms at the bottom to chin over the bar at the top. Fewer full reps beat more half ones.'],
+      ['Swinging or kicking', 'Squeeze your glutes and keep your legs together so your body stays still.'],
+      ['Letting the band throw you down', 'Lower yourself under control instead of dropping.'],
     ],
   },
   {
@@ -100,6 +120,7 @@ const STEPS = [
       'Lower yourself slowly, taking 3–5 seconds to reach the floor.',
       'Drop your knees, push back up, then return to your toes.',
       'When 5 slow reps feel easy, try pushing up from the bottom.',
+      'Too hard from your toes? Do them from your knees first.',
     ],
     mistakes:[
       ['Dropping fast at the end', 'Keep the speed even all the way down. The slow bottom part builds the most strength.'],

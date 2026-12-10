@@ -23,6 +23,7 @@ const View3D = (() => {
     keys:[0,0.7,4.9,5.6,6.6], poses:[wideTop, wideBot], seq:[0,0,1,1,0], muscles:{lats:'m1', ua:'m2', fa:'m2', delt:'m2'}};
 
   E.pullup = { cam:{az:32, el:8, dist:3.6, ty:1.5}, bar:true, keys:[0,1.2,1.7,3.2,3.7], poses:[wideTop, wideBot], seq:[1,0,0,1,1], muscles:{lats:'m1', ua:'m2', fa:'m2'}};
+  E.bandpull = {...E.pullup, band:true};
   const midGrip = {LH:[-0.25,BAR_Y,0], RH:[0.25,BAR_Y,0]};
   const passive = {...hangBase, ...midGrip, P:[0,1.13,0], N:[0,1.63,0], sh:0.03, LF:[-0.09,0.32,-0.04], RF:[0.09,0.32,-0.04], poles:{LE:[-1,0,-0.2], RE:[1,0,-0.2], LK:[0,0,1], RK:[0,0,1]}};
   const active = {...passive, P:[0,1.22,0], N:[0,1.72,0], sh:-0.06, LF:[-0.09,0.41,-0.04], RF:[0.09,0.41,-0.04]};
