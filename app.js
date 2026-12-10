@@ -50,8 +50,7 @@ const weekStart = d => new Date(d.getFullYear(),d.getMonth(),d.getDate()-d.getDa
 function weekCount(){ const start=ymd(weekStart(new Date()));
   return history.filter(x=>x>=start && x<=today()).length; }
 // Rolling calendar: one row per week (Sun to Sat), this week at the top, older weeks below.
-// Home: back to the week of the first session (no earlier weeks), with dates and month names; scrolls down for older weeks.
-// Mini (finish screen): just the last 4 weeks, no text.
+// Both show the last 4 weeks: home with dates and month names, mini (finish screen) with no text.
 const dayName = k => { const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'}); };
 const loggedWhat = k => [history.includes(k)&&'workout', hangs.includes(k)&&'hang practice'].filter(Boolean).join(' and ');
 // The remove sheet for a logged day: one Remove button, or a choice when both were logged
@@ -65,10 +64,7 @@ function rmSheet(k){
 }
 function calendarHTML(mini){
   const now=new Date(), t=today(), done=new Set(history), hung=new Set(hangs);
-  const sun=weekStart(now), all=history.concat(hangs);
-  const first=all.length?all.reduce((a,b)=>a<b?a:b):t, [fy,fm,fd]=first.split('-').map(Number);
-  const back=Math.ceil((sun-new Date(fy,fm-1,fd))/(7*864e5));
-  const weeks=mini?4:Math.max(1, back+1);
+  const sun=weekStart(now), weeks=4;
   let rows='', lastMonth=-1;
   for(let w=0; w<weeks; w++){
     const start=new Date(sun.getFullYear(),sun.getMonth(),sun.getDate()-7*w);
@@ -90,7 +86,7 @@ function calendarHTML(mini){
   const head=['S','M','T','W','T','F','S'].map(x=>`<span>${x}</span>`).join('');
   return `<div class="calwrap" role="group" aria-label="Workout calendar: ${n} session${n===1?'':'s'} logged">
     <div class="cal calhead" aria-hidden="true"><span></span>${head}</div>
-    <div class="calscroll" id="cal"><div class="cal">${rows}</div></div></div>`;
+    <div class="cal">${rows}</div></div>`;
 }
 let homeTimer = null;
 function finishSession(){ S.finished=true; S.finishedAt=Date.now(); rest=null; hold=null; clearInterval(tick); logSession(); save(); render(); confetti(); say('Workout complete. Great job, Sindhu!'); scheduleHome(); }
@@ -98,7 +94,7 @@ function scheduleHome(){ clearTimeout(homeTimer); if(!S.finished) return; const 
   homeTimer = setTimeout(goHome, Math.max(0,left)); }
 function goHome(){ clearTimeout(homeTimer); S=fresh(); save(); render(); }
 function leaveWorkout(){ leaveOpen=false; rest=null; hold=null; clearInterval(tick); goHome(); }
-function startWorkout(){ unlockAudio(); keepAwake(); S=fresh(); S.view='workout'; save(); render(); say(nextLine('First up')); }
+function startWorkout(){ unlockAudio(); keepAwake(); S=fresh(); S.view='workout'; save(); render(); }
 
 let rest = null; // {end,total}
 let tipsOpen = false, leaveOpen = false, removeDay = null;
@@ -145,8 +141,7 @@ function unlockAudio(){ try{ audio = audio || new (window.AudioContext||window.w
   // iOS only lets a page speak after it has spoken once during a tap, so prime it silently
   try{ if(!voiceReady && window.speechSynthesis){ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); voiceReady=true; } }catch(e){} }
 
-// Spoken announcements: each exercise as you move to it, and the next exercise when a rest ends or is skipped.
-// Later sets of the same exercise get only beeps, so music isn't interrupted
+// Speech is only for timed holds, hang practice and the finish; exercises themselves get beeps, so music isn't interrupted
 let voiceReady = false, warned = false;
 let talking = false;
 function say(text, delay){
@@ -160,16 +155,6 @@ function say(text, delay){
     speechSynthesis.speak(u);
   }catch(e){}
 }
-const spoken = t => t.replace(/(\d)\s*s\+/g,'$1 seconds or more').replace(/\s\+\s/g,' and ').replace(/\s*·\s*/g,', ')
-  .replace(/(\d)\s*–\s*(\d)/g,'$1 to $2').replace(/(\d)\s*s\b/g,'$1 seconds').replace(/\bsec\b/g,'seconds').replace(/\s+/g,' ').trim();
-function nextLine(lead){
-  const st=STEPS[S.step], done=S.done[st.id]||0;
-  if(done>=st.sets) return '';
-  // A new exercise says its name and reps (set 1 goes without saying); later sets say nothing, the beeps are enough
-  if(done>0) return '';
-  return `${lead||'Next up'}, ${st.name}. ${spoken(`${st.big} ${st.unit}`)}.`;
-}
-
 function startRest(sec){
   unlockAudio(); keepAwake(); hold=null;
   rest = {end:Date.now()+sec*1000, total:sec}; warned = sec<=15;
@@ -180,7 +165,7 @@ function stopRest(){ rest=null; clearInterval(tick); render(); }
 function updateRest(){
   if(!rest) return;
   const left = (rest.end-Date.now())/1000;
-  if(left<=0){ beep(); { const l=nextLine(); if(l) say(l, 700); } stopRest(); return; }
+  if(left<=0){ beep(); stopRest(); return; }
   if(!warned && left<=10){ warned=true; beep(2); }
   const t=document.getElementById('rt'), c=document.getElementById('rc');
   if(t) t.textContent = fmt(left);
@@ -299,9 +284,7 @@ function renderHang(app){
   const first=document.getElementById('hresume'); if(first) first.focus();
 }
 
-// Moving to another exercise announces it, unless a rest starts next (its end announces instead)
-function go(i, quiet){ tipsOpen=false; const was=S.step; S.step=Math.max(0,Math.min(STEPS.length-1,i)); S.finished=false; rest=null; hold=null; clearInterval(tick); save(); render();
-  if(!quiet && S.step!==was) say(nextLine()); }
+function go(i){ tipsOpen=false; S.step=Math.max(0,Math.min(STEPS.length-1,i)); S.finished=false; rest=null; hold=null; clearInterval(tick); save(); render(); }
 
 function render(){
   const app=document.getElementById('app');
@@ -327,10 +310,9 @@ function render(){
     const n = history.length, wk = weekCount(), h = new Date().getHours();
     const hello = h<12?'Good morning':h<18?'Good afternoon':'Good evening';
     app.innerHTML = `<div class="screen welcome">
-      <div class="finhead"><div class="plabel left">${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})}</div>${n?`<span class="totpill">${n} session${n>1?'s':''} total</span>`:''}</div>
       <div class="hellorow">${avatarHTML('avatar')}<h1 class="hello">${hello},<br><span class="hl">Sindhu</span></h1></div>
       <section class="bigweek" aria-label="Your sessions">
-        <div class="bwhead"><span class="bwnum">${wk}</span>${weekIcon(wk)}<span class="bwlab">${timesWeek(wk)}</span></div>
+        <div class="bwhead"><span class="bwnum">${wk}</span>${weekIcon(wk)}<span class="bwlab">${timesWeek(wk)}</span>${n?`<span class="totpill">${n} total</span>`:''}</div>
         ${calendarHTML()}
       </section>
       <div class="decor" aria-hidden="true"><div class="figwrap" id="figwrap"></div></div>
@@ -340,13 +322,13 @@ function render(){
     </div>`;
     if(View3D) View3D.mount(document.getElementById('figwrap'), 'pullup');
     document.getElementById('start').onclick=startWorkout; document.getElementById('hangbtn').onclick=startHang; bindAvatar();
-    // Tapping a logged day asks before removing it; the sheet opens without a re-render so the calendar keeps its scroll
+    // Tapping a logged day asks before removing it
     const rm=document.getElementById('rmscrim'), sheet=document.getElementById('rmsheet');
     const closeRemove=()=>{ const b=document.querySelector(`.cald[data-day="${removeDay}"]`); removeDay=null; rm.hidden=true; if(b) b.focus(); };
     const bindRemove=()=>{
       document.getElementById('rmkeep').onclick=closeRemove;
-      sheet.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ const top=document.getElementById('cal').scrollTop;
-        (b.dataset.rm==='w'?unlogSession:unlogHang)(removeDay); removeDay=null; render(); document.getElementById('cal').scrollTop=top; });
+      sheet.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{
+        (b.dataset.rm==='w'?unlogSession:unlogHang)(removeDay); removeDay=null; render(); });
     };
     document.querySelectorAll('.cald[data-day]').forEach(b=>b.onclick=()=>{ removeDay=b.dataset.day;
       sheet.innerHTML=rmSheet(removeDay); bindRemove(); rm.hidden=false; document.getElementById('rmkeep').focus(); });
@@ -423,7 +405,7 @@ function render(){
   document.getElementById('next').onclick=()=>go(S.step+1);
   if(rest){
     document.getElementById('plus').onclick=()=>{ rest.end+=15000; rest.total+=15; if((rest.end-Date.now())/1000>10) warned=false; updateRest(); };
-    document.getElementById('skip').onclick=()=>{ stopRest(); say(nextLine()); };
+    document.getElementById('skip').onclick=stopRest;
     updateRest();
   } else {
     if(hold) updateHold();
